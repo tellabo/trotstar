@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>트롯 별빛 퍼즐 - 내 가수를 맞춰라!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <!-- 상단 헤더 -->
+    <header class="top-header">
+      <div class="badge">5060 트롯 팬덤 공식 두뇌 퍼즐</div>
+      <h1>✨ 트롯 별빛 퍼즐 ✨</h1>
+      <p class="subtitle">조각을 누르고 자리를 바꿔 내 가수의 얼굴을 완성하세요!</p>
+    </header>
+
+    <!-- 가수 선택 & 난이도 선택 바 -->
+    <section class="control-panel" aria-label="게임 설정">
+      <div class="control-row">
+        <label for="singer-select">🎤 가수 선택</label>
+        <select id="singer-select" class="big-select">
+          <option value="random">🎲 전체 가수 랜덤 출제 (무한 모드)</option>
+        </select>
+      </div>
+
+      <div class="control-row grid-btns">
+        <span class="label-text">🧩 조각 수</span>
+        <div class="btn-group" role="group" aria-label="퍼즐 크기 선택">
+          <button type="button" class="size-btn active" data-size="3">쉬움 (3×3)</button>
+          <button type="button" class="size-btn" data-size="4">보통 (4×4)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 상태 정보바 -->
+    <section class="status-bar" aria-live="polite">
+      <div class="stat-box">
+        <span class="stat-label">이동 횟수</span>
+        <strong id="move-count" class="stat-value">0회</strong>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">걸린 시간</span>
+        <strong id="timer-display" class="stat-value">00:00</strong>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">연속 성공</span>
+        <strong id="streak-count" class="stat-value">0연승</strong>
+      </div>
+    </section>
+
+    <!-- 메인 퍼즐 보드 영역 -->
+    <main class="board-wrapper">
+      <div class="singer-banner">
+        <span id="singer-tag" class="tag-pill">미스터트롯 眞</span>
+        <h2 id="singer-title">임영웅</h2>
+      </div>
+
+      <div id="puzzle-board" class="puzzle-board" role="grid" aria-label="퍼즐 판"></div>
+
+      <!-- 완성 시 축하 오버레이 -->
+      <div id="clear-overlay" class="clear-overlay hidden" role="dialog" aria-modal="true">
+        <div class="clear-card">
+          <div class="confetti-icon">🎉🏆🎉</div>
+          <h3 id="clear-singer-name">임영웅 완성!</h3>
+          <p id="clear-cheer-msg" class="cheer-msg">"건행하세요! 오늘도 영웅시대와 함께 빛나는 하루!"</p>
+          <div class="clear-stats">
+            <span id="clear-summary">이동 0회 · 00:00 소요</span>
+          </div>
+          <div class="clear-actions">
+            <button type="button" id="next-random-btn" class="primary-big-btn">👉 다음 가수 바로 풀기</button>
+            <button type="button" id="share-btn" class="kakao-style-btn">💬 카톡/밴드 자랑하기 (결과 복사)</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 하단 도우미 버튼 -->
+    <footer class="bottom-actions">
+      <button type="button" id="hint-btn" class="action-btn hint-btn">👀 원본 미리보기 (누르고 있기)</button>
+      <button type="button" id="shuffle-btn" class="action-btn reset-btn">🔄 다시 섞기</button>
+    </footer>
+
+    <!-- 안내 문구 -->
+    <p class="legal-note">
+      * 본 기본 템플릿에는 초상권/저작권 분쟁 방지를 위해 자체 제작 캐리커처 일러스트 카드가 내장되어 있습니다.<br/>
+      * <code>singers.js</code>에서 직접 촬영하거나 허가받은 이미지 파일로 손쉽게 교체할 수 있습니다.
+    </p>
+  </div>
+
+  <!-- 토스트 메시지 -->
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="singers.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
