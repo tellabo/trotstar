@@ -3,22 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>트롯 별빛 퍼즐 - 내 가수 얼굴 맞추기</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
+  <title>트롯 별빛 퍼즐 v7 - 내 가수 얼굴 맞추기</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
   <div class="app-container">
-    <!-- 상단 헤더 -->
     <header class="top-header">
-      <div class="badge">5060 트롯 팬덤 두뇌 건강 · 팬덤 대항전</div>
+      <div class="badge">5060 트롯 팬덤 두뇌 건강 · 팬덤 대항전 v7</div>
       <h1>✨ 트롯 별빛 퍼즐 ✨</h1>
-      <p class="subtitle">가수별 실제 사진이 자동으로 뜨고, 조각을 눌러 자리만 바꾸면 완성!</p>
+      <p class="subtitle">원하는 가수를 직접 고르고, 조각 두 개를 차례로 눌러 자리를 바꾸세요!</p>
     </header>
 
-    <!-- 총 플레이 카운터 요약 바 -->
     <section class="total-counter-bar" aria-label="전체 도전 기록">
       <div class="total-item">
         <span>총 도전</span>
@@ -38,16 +36,14 @@
       </div>
     </section>
 
-    <!-- 가수 선택 & 난이도 선택 바 -->
     <section class="control-panel" aria-label="게임 설정">
       <div class="control-row">
         <div class="row-header">
-          <label for="singer-select">🎤 가수 선택 (총 28명)</label>
-          <span id="photo-source-status" class="pool-badge">사진 검색 연동중</span>
+          <label for="singer-select">🎤 가수 선택 (필수 · 총 28명)</label>
+          <span id="photo-source-status" class="pool-badge">선택형 모드</span>
         </div>
-        <select id="singer-select" class="big-select">
-          <option value="random">🎲 전체 가수 랜덤 출제 (무한 모드)</option>
-        </select>
+        <select id="singer-select" class="big-select"></select>
+        <div id="singer-quick-chips" class="singer-quick-chips" aria-label="인기 가수 빠른 선택"></div>
       </div>
 
       <div class="control-row">
@@ -72,16 +68,14 @@
         </div>
       </div>
 
-      <!-- 내 휴대폰 사진 바로 불러오기 -->
       <div class="custom-upload-bar">
         <label for="local-photo-input" class="upload-label">
-          📷 내 휴대폰 사진첩에서 가수 사진 골라 바로 하기 (다중 선택)
+          📷 내 휴대폰 사진첩에서 선택한 가수 사진으로 풀기
         </label>
         <input type="file" id="local-photo-input" accept="image/*" multiple hidden />
       </div>
     </section>
 
-    <!-- 현재 판 상태 정보바 -->
     <section class="status-bar" aria-live="polite">
       <div class="stat-box">
         <span class="stat-label">조각 이동</span>
@@ -93,49 +87,45 @@
       </div>
       <div class="stat-box">
         <span class="stat-label">이 가수 성공률</span>
-        <strong id="current-singer-rate" class="stat-value">-</strong>
+        <strong id="current-singer-rate" class="stat-value">첫 도전</strong>
       </div>
     </section>
 
-    <!-- 메인 퍼즐 보드 영역 -->
     <main class="board-wrapper">
       <div class="singer-banner">
         <span id="singer-tag" class="tag-pill">미스터트롯 眞</span>
         <h2 id="singer-title">임영웅</h2>
-        <span id="photo-caption" class="photo-caption">사진 불러오는 중...</span>
+        <span id="photo-caption" class="photo-caption">포토카드</span>
       </div>
 
       <div id="puzzle-board" class="puzzle-board" role="grid" aria-label="퍼즐 판"></div>
 
-      <!-- 완성 시 축하 오버레이 -->
       <div id="clear-overlay" class="clear-overlay hidden" role="dialog" aria-modal="true">
         <div class="clear-card">
           <div class="confetti-icon">🎉🏆🎉</div>
           <h3 id="clear-singer-name">임영웅 완성!</h3>
-          <p id="clear-cheer-msg" class="cheer-msg">"건행하세요! 오늘도 영웅시대와 함께 빛나는 하루!"</p>
+          <p id="clear-cheer-msg" class="cheer-msg">"건행하세요! 오늘도 빛나는 하루 되세요!"</p>
           <div class="clear-stats">
             <span id="clear-summary">이동 0회 · 00:00 소요</span>
           </div>
           <div class="clear-actions">
-            <button type="button" id="next-random-btn" class="primary-big-btn">👉 다음 가수/사진 바로 풀기</button>
+            <button type="button" id="next-random-btn" class="primary-big-btn">👉 같은 가수 다시 풀기</button>
             <button type="button" id="share-btn" class="kakao-style-btn">💬 카톡/밴드 랭킹 자랑하기</button>
           </div>
         </div>
       </div>
     </main>
 
-    <!-- 하단 도우미 버튼 -->
     <footer class="bottom-actions">
       <button type="button" id="hint-btn" class="action-btn hint-btn">👀 원본 미리보기 (누르고 있기)</button>
-      <button type="button" id="giveup-shuffle-btn" class="action-btn reset-btn">🔄 다른 문제로 넘기기</button>
+      <button type="button" id="giveup-shuffle-btn" class="action-btn reset-btn">🔄 현재 가수 다시 섞기</button>
     </footer>
 
-    <!-- 가수별 성공횟수 & 성공률 경쟁 리더보드 -->
     <section class="leaderboard-section" aria-label="가수별 성공횟수 및 성공률 랭킹">
       <div class="leaderboard-header">
         <div>
           <h3>🏅 가수별 성공 경쟁 랭킹</h3>
-          <p class="lb-sub">도전 후 넘기거나 새 판을 시작하면 미완료 판은 도전 횟수에 집계됩니다.</p>
+          <p class="lb-sub">가수를 누르면 해당 가수로 바로 선택되며, 미완료 판을 넘기면 도전 횟수에 집계됩니다.</p>
         </div>
         <div class="lb-tabs" role="tablist">
           <button type="button" class="lb-tab active" data-sort="wins">성공횟수순</button>
@@ -150,17 +140,11 @@
         <button type="button" id="reset-stats-btn" class="danger-small-btn">🗑️ 기록 초기화</button>
       </div>
     </section>
-
-    <p class="guide-note">
-      * 브라우저 보안 정책상 구글 검색 결과를 직접 스크래핑하는 대신, 공개 백과·미디어 API(Wikimedia Commons / iTunes 등)에서 가수 키워드로 실제 사진을 자동 검색해 랜덤 배치하며, 실패 시 자체 포토카드로 자동 대체됩니다.<br/>
-      * 원하시는 사진이 있다면 <code>singers.js</code>의 <code>photos</code> 배열에 URL을 넣거나, 상단 <strong>[내 휴대폰 사진첩]</strong>으로 즉시 불러와 즐기실 수 있습니다.
-    </p>
   </div>
 
-  <!-- 토스트 메시지 -->
   <div id="toast" class="toast hidden" role="status"></div>
 
-  <script src="singers.js"></script>
-  <script src="app.js"></script>
+  <script src="./singers.js"></script>
+  <script src="./app.js"></script>
 </body>
 </html>
