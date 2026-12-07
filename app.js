@@ -1,9 +1,9 @@
 (() => {
-  const STORAGE_KEY = "trot_puzzle_v3_stats";
+  const STORAGE_KEY = "trot_puzzle_v4_stats";
 
   const boardEl = document.getElementById("puzzle-board");
   const singerSelectEl = document.getElementById("singer-select");
-  const photoPoolCountEl = document.getElementById("photo-pool-count");
+  const photoSourceStatusEl = document.getElementById("photo-source-status");
   const singerTagEl = document.getElementById("singer-tag");
   const singerTitleEl = document.getElementById("singer-title");
   const photoCaptionEl = document.getElementById("photo-caption");
@@ -45,10 +45,7 @@
     try {
       const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
       if (raw && raw.bySinger) {
-        return {
-          streak: Number(raw.streak || 0),
-          bySinger: raw.bySinger
-        };
+        return { streak: Number(raw.streak || 0), bySinger: raw.bySinger };
       }
     } catch {}
     return { streak: 0, bySinger: {} };
@@ -61,13 +58,7 @@
 
   function ensureSingerStat(singerId, singerName, titleBadge) {
     if (!stats.bySinger[singerId]) {
-      stats.bySinger[singerId] = {
-        name: singerName,
-        badge: titleBadge,
-        plays: 0,
-        wins: 0,
-        bestSeconds: null
-      };
+      stats.bySinger[singerId] = { name: singerName, badge: titleBadge, plays: 0, wins: 0, bestSeconds: null };
     } else if (singerName) {
       stats.bySinger[singerId].name = singerName;
       if (titleBadge) stats.bySinger[singerId].badge = titleBadge;
@@ -76,7 +67,7 @@
   }
 
   let currentDiffKey = "easy";
-  let currentSortMode = "wins"; // "wins" | "rate"
+  let currentSortMode = "wins";
   let currentItem = null;
   let squaredDataUrl = "";
   let tiles = [];
@@ -85,33 +76,24 @@
   let seconds = 0;
   let timerId = null;
   let isSolved = false;
-  let roundCountedAsPlay = false; // 현재 판이 이미 1판 도전으로 집계되었는지 여부
+  let roundCountedAsPlay = false;
   let playedPhotoKeys = [];
   let userUploadedItems = [];
-
-  function getSingerRateText(singerId) {
-    const s = stats.bySinger[singerId];
-    if (!s || s.plays === 0) return "도전전";
-    const rate = ((s.wins / s.plays) * 100).toFixed(1);
-    return `${rate}% (${s.wins}/${s.plays})`;
-  }
+  const remotePhotoCache = new Map(); // singerId -> Array<{ src, caption }>
 
   function renderGlobalAndCurrentStats() {
     let totalPlays = 0;
     let totalWins = 0;
-
     Object.values(stats.bySinger).forEach((s) => {
       totalPlays += Number(s.plays || 0);
       totalWins += Number(s.wins || 0);
     });
-
     const totalRate = totalPlays > 0 ? ((totalWins / totalPlays) * 100).toFixed(1) : "0.0";
 
     totalPlaysEl.textContent = `${totalPlays}판`;
     totalWinsEl.textContent = `${totalWins}승`;
     totalRateEl.textContent = `${totalRate}%`;
     streakCountEl.textContent = `${stats.streak}연승`;
-
     moveCountEl.textContent = `${moves}회`;
 
     if (currentItem) {
@@ -127,40 +109,23 @@
 
   function renderLeaderboard() {
     const rows = TROT_SINGERS.map((singer) => {
-      const rec = stats.bySinger[singer.id] || {
-        name: singer.name,
-        badge: singer.titleBadge,
-        plays: 0,
-        wins: 0,
-        bestSeconds: null
-      };
+      const rec = stats.bySinger[singer.id] || { name: singer.name, badge: singer.titleBadge, plays: 0, wins: 0, bestSeconds: null };
       const rate = rec.plays > 0 ? (rec.wins / rec.plays) * 100 : 0;
-      return {
-        id: singer.id,
-        name: singer.name,
-        badge: singer.titleBadge,
-        plays: rec.plays,
-        wins: rec.wins,
-        rate,
-        bestSeconds: rec.bestSeconds
-      };
+      return { id: singer.id, name: singer.name, badge: singer.titleBadge, plays: rec.plays, wins: rec.wins, rate, bestSeconds: rec.bestSeconds };
     });
 
     rows.sort((a, b) => {
       if (currentSortMode === "rate") {
-        // 도전 기록이 있는 가수를 우선 상단에 배치하되, 동일하면 성공률 -> 성공횟수순
         if (a.plays > 0 && b.plays === 0) return -1;
         if (a.plays === 0 && b.plays > 0) return 1;
         if (Math.abs(b.rate - a.rate) > 0.001) return b.rate - a.rate;
         if (b.wins !== a.wins) return b.wins - a.wins;
         return a.name.localeCompare(b.name, "ko");
-      } else {
-        // 성공횟수순 -> 성공률순 -> 도전횟수순
-        if (b.wins !== a.wins) return b.wins - a.wins;
-        if (Math.abs(b.rate - a.rate) > 0.001) return b.rate - a.rate;
-        if (b.plays !== a.plays) return b.plays - a.plays;
-        return a.name.localeCompare(b.name, "ko");
       }
+      if (b.wins !== a.wins) return b.wins - a.wins;
+      if (Math.abs(b.rate - a.rate) > 0.001) return b.rate - a.rate;
+      if (b.plays !== a.plays) return b.plays - a.plays;
+      return a.name.localeCompare(b.name, "ko");
     });
 
     leaderboardListEl.innerHTML = "";
@@ -168,8 +133,6 @@
       const rankNum = idx + 1;
       const div = document.createElement("div");
       div.className = `lb-row ${rankNum === 1 && row.wins > 0 ? "top-1" : ""}`;
-      div.title = `${row.name} 퍼즐 바로 도전하기`;
-
       const medal = rankNum === 1 ? "🥇" : rankNum === 2 ? "🥈" : rankNum === 3 ? "🥉" : `${rankNum}`;
       const bestText = row.bestSeconds !== null ? ` · 최고기록 ${formatTime(row.bestSeconds)}` : "";
       const rateStr = row.plays > 0 ? `${row.rate.toFixed(1)}%` : "0.0%";
@@ -193,82 +156,32 @@
         singerSelectEl.value = row.id;
         startNewGame({ keepCurrentPhoto: false });
         window.scrollTo({ top: 0, behavior: "smooth" });
-        showToast(`${row.name} 퍼즐로 바로 이동했습니다!`);
+        showToast(`${row.name} 퍼즐로 이동했습니다!`);
       });
 
       leaderboardListEl.appendChild(div);
     });
   }
 
-  function buildPhotoPool(filterSingerId = "random") {
-    const pool = [];
-    if (filterSingerId === "user-uploaded") {
-      return [...userUploadedItems];
-    }
-
-    TROT_SINGERS.forEach((singer) => {
-      if (filterSingerId !== "random" && singer.id !== filterSingerId) return;
-
-      if (Array.isArray(singer.photos) && singer.photos.length > 0) {
-        singer.photos.forEach((p, idx) => {
-          const src = typeof p === "string" ? p : p.src;
-          const caption = typeof p === "string" ? `베스트 포토 #${idx + 1}` : (p.caption || `베스트 포토 #${idx + 1}`);
-          pool.push({
-            photoKey: `${singer.id}::${src}`,
-            singerId: singer.id,
-            singerName: singer.name,
-            titleBadge: singer.titleBadge,
-            cheerMessage: singer.cheerMessage,
-            imageUrl: src,
-            caption
-          });
-        });
-      } else {
-        [1, 2, 3].forEach((v) => {
-          pool.push({
-            photoKey: `${singer.id}::fallback-${v}`,
-            singerId: singer.id,
-            singerName: singer.name,
-            titleBadge: singer.titleBadge,
-            cheerMessage: singer.cheerMessage,
-            imageUrl: buildFallbackCardDataUrl(singer, v),
-            caption: `샘플 카드 #${v}`
-          });
-        });
-      }
-    });
-
-    if (filterSingerId === "random" && userUploadedItems.length > 0) {
-      pool.push(...userUploadedItems);
-    }
-
-    return pool;
-  }
-
   function refreshSingerSelect() {
     const prevVal = singerSelectEl.value;
     singerSelectEl.innerHTML = "";
 
-    const totalPool = buildPhotoPool("random");
-    photoPoolCountEl.textContent = `가수 ${TROT_SINGERS.length}명 · 사진 ${totalPool.length}장`;
-
     const allOpt = document.createElement("option");
     allOpt.value = "random";
-    allOpt.textContent = `🎲 전체 가수 · 전체 사진 무한 랜덤 (${totalPool.length}장)`;
+    allOpt.textContent = "🎲 전체 가수 랜덤 출제 (실시간 검색 + 28인)";
     singerSelectEl.appendChild(allOpt);
 
     if (userUploadedItems.length > 0) {
       const myOpt = document.createElement("option");
       myOpt.value = "user-uploaded";
-      myOpt.textContent = `📷 내가 불러온 사진만 풀기 (${userUploadedItems.length}장)`;
+      myOpt.textContent = `📷 내 휴대폰 사진만 풀기 (${userUploadedItems.length}장)`;
       singerSelectEl.appendChild(myOpt);
     }
 
     TROT_SINGERS.forEach((singer) => {
       const rec = stats.bySinger[singer.id];
-      const scoreInfo = rec && rec.plays > 0
-        ? ` | ${rec.wins}승 · ${((rec.wins / rec.plays) * 100).toFixed(0)}%`
-        : "";
+      const scoreInfo = rec && rec.plays > 0 ? ` | ${rec.wins}승 · ${((rec.wins / rec.plays) * 100).toFixed(0)}%` : "";
       const opt = document.createElement("option");
       opt.value = singer.id;
       opt.textContent = `🎤 ${singer.name}${scoreInfo}`;
@@ -280,32 +193,137 @@
     }
   }
 
-  function pickNextPhotoItem(filterVal) {
-    const pool = buildPhotoPool(filterVal);
-    if (pool.length === 0) return null;
+  // Wikimedia Commons 이미지 검색 API로 가수 관련 이미지 후보 수집
+  async function fetchWikimediaPhotos(singer) {
+    const keywords = [singer.name, singer.query].filter(Boolean);
+    const results = [];
 
-    let unplayed = pool.filter((item) => !playedPhotoKeys.includes(item.photoKey));
-    if (unplayed.length === 0) {
-      const lastKey = playedPhotoKeys[playedPhotoKeys.length - 1];
-      playedPhotoKeys = [];
-      unplayed = pool.length > 1 ? pool.filter((item) => item.photoKey !== lastKey) : pool;
+    for (const kw of keywords) {
+      try {
+        const url =
+          "https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*" +
+          "&generator=search&gsrnamespace=6&gsrlimit=12" +
+          "&gsrsearch=" + encodeURIComponent(kw) +
+          "&prop=imageinfo&iiprop=url|mime&iiurlwidth=720";
+
+        const res = await fetch(url);
+        if (!res.ok) continue;
+        const data = await res.json();
+        const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
+
+        pages.forEach((p, idx) => {
+          const info = p.imageinfo?.[0];
+          const mime = info?.mime || "";
+          const imgUrl = info?.thumburl || info?.url || "";
+          if (imgUrl && /^image\/(jpeg|jpg|png|webp)$/i.test(mime)) {
+            if (!results.some((r) => r.src === imgUrl)) {
+              results.push({
+                src: imgUrl,
+                caption: `공용 사진 #${results.length + 1}`
+              });
+            }
+          }
+        });
+      } catch {
+        // 네트워크 실패 시 다음 키워드 또는 폴백으로 진행
+      }
+      if (results.length >= 6) break;
     }
 
-    const chosen = unplayed[Math.floor(Math.random() * unplayed.length)];
+    return results.slice(0, 8);
+  }
+
+  async function getPhotosForSinger(singer) {
+    // 1. singers.js에 직접 넣은 사진 우선
+    if (Array.isArray(singer.photos) && singer.photos.length > 0) {
+      return singer.photos.map((p, i) => ({
+        src: typeof p === "string" ? p : p.src,
+        caption: typeof p === "string" ? `등록 사진 #${i + 1}` : (p.caption || `등록 사진 #${i + 1}`)
+      }));
+    }
+
+    // 2. 캐시 확인
+    if (remotePhotoCache.has(singer.id)) {
+      const cached = remotePhotoCache.get(singer.id);
+      if (cached.length > 0) return cached;
+    }
+
+    // 3. 실시간 공용 이미지 검색 조회
+    photoSourceStatusEl.textContent = `${singer.name} 사진 검색중...`;
+    const fetched = await fetchWikimediaPhotos(singer);
+    remotePhotoCache.set(singer.id, fetched);
+
+    if (fetched.length > 0) {
+      photoSourceStatusEl.textContent = `웹 검색 ${fetched.length}장 확보`;
+      return fetched;
+    }
+
+    // 4. 검색 결과가 없을 경우 자체 포토카드 폴백
+    photoSourceStatusEl.textContent = "스페셜 포토카드";
+    return [1, 2, 3].map((v) => ({
+      src: buildFallbackCardDataUrl(singer, v),
+      caption: `스페셜 포토 #${v}`
+    }));
+  }
+
+  async function pickNextPhotoItem(filterVal) {
+    if (filterVal === "user-uploaded" && userUploadedItems.length > 0) {
+      const pool = [...userUploadedItems];
+      const unplayed = pool.filter((i) => !playedPhotoKeys.includes(i.photoKey));
+      const candidates = unplayed.length > 0 ? unplayed : pool;
+      const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      playedPhotoKeys.push(chosen.photoKey);
+      return chosen;
+    }
+
+    let targetSinger = null;
+    if (filterVal === "random") {
+      targetSinger = TROT_SINGERS[Math.floor(Math.random() * TROT_SINGERS.length)];
+    } else {
+      targetSinger = TROT_SINGERS.find((s) => s.id === filterVal) || TROT_SINGERS[0];
+    }
+
+    const photos = await getPhotosForSinger(targetSinger);
+    const pool = photos.map((ph, idx) => ({
+      photoKey: `${targetSinger.id}::${ph.src}::${idx}`,
+      singerId: targetSinger.id,
+      singerName: targetSinger.name,
+      titleBadge: targetSinger.titleBadge,
+      cheerMessage: targetSinger.cheerMessage,
+      imageUrl: ph.src,
+      caption: ph.caption
+    }));
+
+    const unplayed = pool.filter((item) => !playedPhotoKeys.includes(item.photoKey));
+    const candidates = unplayed.length > 0 ? unplayed : pool;
+    const chosen = candidates[Math.floor(Math.random() * candidates.length)];
     playedPhotoKeys.push(chosen.photoKey);
     return chosen;
   }
 
-  function cropImageToSquare(imageUrl) {
+  // 실제 이미지 로드 가능 여부를 검증하고 1:1 정사각형으로 크롭 (실패 시 자체 카드로 안전 전환)
+  function loadAndCropSquare(item) {
     return new Promise((resolve) => {
-      if (imageUrl.startsWith("data:image/svg+xml")) {
-        resolve(imageUrl);
+      if (item.imageUrl.startsWith("data:image/svg+xml")) {
+        resolve({ dataUrl: item.imageUrl, caption: item.caption });
         return;
       }
 
       const img = new Image();
       img.crossOrigin = "anonymous";
+      const timeout = setTimeout(() => {
+        img.src = "";
+        const fallbackSinger = TROT_SINGERS.find((s) => s.id === item.singerId) || TROT_SINGERS[0];
+        resolve({ dataUrl: buildFallbackCardDataUrl(fallbackSinger, 1), caption: "스페셜 포토카드" });
+      }, 5000);
+
       img.onload = () => {
+        clearTimeout(timeout);
+        if (!img.naturalWidth || !img.naturalHeight) {
+          const fallbackSinger = TROT_SINGERS.find((s) => s.id === item.singerId) || TROT_SINGERS[0];
+          resolve({ dataUrl: buildFallbackCardDataUrl(fallbackSinger, 1), caption: "스페셜 포토카드" });
+          return;
+        }
         const size = Math.min(img.naturalWidth, img.naturalHeight);
         const sx = (img.naturalWidth - size) / 2;
         const sy = img.naturalHeight > img.naturalWidth ? (img.naturalHeight - size) * 0.2 : 0;
@@ -316,13 +334,19 @@
         const ctx = canvas.getContext("2d");
         ctx.drawImage(img, sx, sy, size, size, 0, 0, 720, 720);
         try {
-          resolve(canvas.toDataURL("image/jpeg", 0.92));
+          resolve({ dataUrl: canvas.toDataURL("image/jpeg", 0.9), caption: item.caption });
         } catch {
-          resolve(imageUrl);
+          resolve({ dataUrl: item.imageUrl, caption: item.caption });
         }
       };
-      img.onerror = () => resolve(imageUrl);
-      img.src = imageUrl;
+
+      img.onerror = () => {
+        clearTimeout(timeout);
+        const fallbackSinger = TROT_SINGERS.find((s) => s.id === item.singerId) || TROT_SINGERS[0];
+        resolve({ dataUrl: buildFallbackCardDataUrl(fallbackSinger, 2), caption: "스페셜 포토카드" });
+      };
+
+      img.src = item.imageUrl;
     });
   }
 
@@ -364,7 +388,6 @@
     return arr;
   }
 
-  // 새 판을 열 때: 이전 판이 미완료 상태이고 실제로 조각을 움직였으면 '도전 1판(실패/포기)'으로 확정
   function finalizePreviousUnfinishedRoundIfNeeded() {
     if (currentItem && !isSolved && !roundCountedAsPlay && moves > 0) {
       const rec = ensureSingerStat(currentItem.singerId, currentItem.singerName, currentItem.titleBadge);
@@ -379,7 +402,7 @@
     finalizePreviousUnfinishedRoundIfNeeded();
 
     if (!keepCurrentPhoto || !currentItem) {
-      currentItem = pickNextPhotoItem(singerSelectEl.value);
+      currentItem = await pickNextPhotoItem(singerSelectEl.value);
     }
     if (!currentItem) return;
 
@@ -388,9 +411,11 @@
 
     singerTagEl.textContent = currentItem.titleBadge;
     singerTitleEl.textContent = currentItem.singerName;
-    photoCaptionEl.textContent = currentItem.caption;
+    photoCaptionEl.textContent = "사진 불러오는 중...";
 
-    squaredDataUrl = await cropImageToSquare(currentItem.imageUrl);
+    const cropped = await loadAndCropSquare(currentItem);
+    squaredDataUrl = cropped.dataUrl;
+    photoCaptionEl.textContent = cropped.caption;
 
     tiles = createShuffledTiles(gridSize * gridSize);
     selectedTilePos = null;

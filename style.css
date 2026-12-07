@@ -35,7 +35,6 @@ body {
   padding: 16px 14px 44px;
 }
 
-/* 헤더 */
 .top-header {
   text-align: center;
   margin-bottom: 12px;
@@ -69,7 +68,6 @@ body {
   word-break: keep-all;
 }
 
-/* 상단 누적 카운터 4칸 */
 .total-counter-bar {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -106,7 +104,6 @@ body {
   margin-top: 2px;
 }
 
-/* 설정 패널 */
 .control-panel {
   background: var(--card-bg);
   border: 2px solid var(--border-color);
@@ -135,7 +132,7 @@ body {
 .pool-badge {
   background: #ffedd5;
   color: #9a3412;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 800;
   padding: 3px 10px;
   border-radius: 999px;
@@ -162,7 +159,6 @@ body {
   cursor: pointer;
 }
 
-/* 4단계 난이도 그리드 */
 .difficulty-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -202,7 +198,6 @@ body {
   box-shadow: 0 3px 8px rgba(217, 119, 6, 0.3);
 }
 
-/* 휴대폰 사진첩 직접 선택 */
 .upload-label {
   display: flex;
   align-items: center;
@@ -221,7 +216,6 @@ body {
   word-break: keep-all;
 }
 
-/* 현재 판 상태 바 */
 .status-bar {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -252,7 +246,6 @@ body {
   margin-top: 2px;
 }
 
-/* 보드 영역 */
 .board-wrapper {
   position: relative;
   background: #ffffff;
@@ -343,7 +336,6 @@ body {
   pointer-events: none;
 }
 
-/* 클리어 오버레이 */
 .clear-overlay {
   position: absolute;
   inset: 0;
@@ -430,7 +422,6 @@ body {
   cursor: pointer;
 }
 
-/* 하단 버튼 */
 .bottom-actions {
   display: grid;
   grid-template-columns: 1.3fr 1fr;
@@ -459,7 +450,6 @@ body {
   color: #b45309;
 }
 
-/* 가수별 경쟁 리더보드 */
 .leaderboard-section {
   margin-top: 18px;
   background: #ffffff;
@@ -637,11 +627,11 @@ body {
 
 .guide-note {
   margin-top: 16px;
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.55;
   color: #78716c;
   text-align: left;
-  background: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.72);
   padding: 12px;
   border-radius: 12px;
   word-break: keep-all;

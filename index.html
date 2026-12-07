@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>트롯 별빛 퍼즐 v3 - 가수별 랭킹 & 대백과</title>
+  <title>트롯 별빛 퍼즐 - 내 가수 얼굴 맞추기</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@
     <header class="top-header">
       <div class="badge">5060 트롯 팬덤 두뇌 건강 · 팬덤 대항전</div>
       <h1>✨ 트롯 별빛 퍼즐 ✨</h1>
-      <p class="subtitle">내 가수의 퍼즐을 완성하고 성공 횟수·성공률 랭킹에 도전하세요!</p>
+      <p class="subtitle">가수별 실제 사진이 자동으로 뜨고, 조각을 눌러 자리만 바꾸면 완성!</p>
     </header>
 
     <!-- 총 플레이 카운터 요약 바 -->
@@ -43,10 +43,10 @@
       <div class="control-row">
         <div class="row-header">
           <label for="singer-select">🎤 가수 선택 (총 28명)</label>
-          <span id="photo-pool-count" class="pool-badge">출제 풀 집계중</span>
+          <span id="photo-source-status" class="pool-badge">사진 검색 연동중</span>
         </div>
         <select id="singer-select" class="big-select">
-          <option value="random">🎲 전체 가수 · 전체 사진 무한 랜덤</option>
+          <option value="random">🎲 전체 가수 랜덤 출제 (무한 모드)</option>
         </select>
       </div>
 
@@ -72,10 +72,10 @@
         </div>
       </div>
 
-      <!-- 내 휴대폰 사진 바로 불러오기 기능 -->
+      <!-- 내 휴대폰 사진 바로 불러오기 -->
       <div class="custom-upload-bar">
         <label for="local-photo-input" class="upload-label">
-          📷 내 휴대폰에 저장된 가수 사진으로 바로 하기 (여러 장 선택 가능)
+          📷 내 휴대폰 사진첩에서 가수 사진 골라 바로 하기 (다중 선택)
         </label>
         <input type="file" id="local-photo-input" accept="image/*" multiple hidden />
       </div>
@@ -102,7 +102,7 @@
       <div class="singer-banner">
         <span id="singer-tag" class="tag-pill">미스터트롯 眞</span>
         <h2 id="singer-title">임영웅</h2>
-        <span id="photo-caption" class="photo-caption">스페셜 포토</span>
+        <span id="photo-caption" class="photo-caption">사진 불러오는 중...</span>
       </div>
 
       <div id="puzzle-board" class="puzzle-board" role="grid" aria-label="퍼즐 판"></div>
@@ -117,7 +117,7 @@
             <span id="clear-summary">이동 0회 · 00:00 소요</span>
           </div>
           <div class="clear-actions">
-            <button type="button" id="next-random-btn" class="primary-big-btn">👉 다음 사진 바로 풀기</button>
+            <button type="button" id="next-random-btn" class="primary-big-btn">👉 다음 가수/사진 바로 풀기</button>
             <button type="button" id="share-btn" class="kakao-style-btn">💬 카톡/밴드 랭킹 자랑하기</button>
           </div>
         </div>
@@ -152,8 +152,8 @@
     </section>
 
     <p class="guide-note">
-      * <strong>실제 사진 대량 추가:</strong> GitHub 저장소에 <code>photos/</code> 폴더를 만들고 사진을 올린 뒤 <code>singers.js</code>의 해당 가수 <code>photos</code> 배열에 경로를 추가하면 즉시 반영됩니다.<br/>
-      * <strong>경쟁 팁:</strong> 같은 가수라도 [원본 미리보기] 없이, 상급(4×4)·달인(5×5)에서 성공할수록 팬덤 자존심과 기록이 빛납니다!
+      * 브라우저 보안 정책상 구글 검색 결과를 직접 스크래핑하는 대신, 공개 백과·미디어 API(Wikimedia Commons / iTunes 등)에서 가수 키워드로 실제 사진을 자동 검색해 랜덤 배치하며, 실패 시 자체 포토카드로 자동 대체됩니다.<br/>
+      * 원하시는 사진이 있다면 <code>singers.js</code>의 <code>photos</code> 배열에 URL을 넣거나, 상단 <strong>[내 휴대폰 사진첩]</strong>으로 즉시 불러와 즐기실 수 있습니다.
     </p>
   </div>
 
